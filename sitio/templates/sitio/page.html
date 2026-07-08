@@ -1,0 +1,152 @@
+{% load static media_tags %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.titulo }} | {% if settings %}{{ settings.nombre }}{% else %}Tres Ases{% endif %}</title>
+  <meta name="description" content="{{ page.bajada|striptags }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'sitio/css/site.css' %}">
+</head>
+<body class="content-page page-{{ page.slug }}">
+  <header class="site-header solid">
+    <a class="brand" href="/{{ lang }}/" aria-label="Tres Ases">
+      {% if settings %}
+        {% image_url settings as logo_url %}
+        {% if logo_url %}<img src="{{ logo_url }}" alt="{{ settings.nombre }}">{% endif %}
+      {% endif %}
+      <span>Tres Ases</span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <nav id="main-nav" class="main-nav">
+      {% for nav_page in nav_pages|slice:":6" %}
+        <a href="{% url 'site_page' lang nav_page.slug %}">{{ nav_page.menu_label }}</a>
+      {% endfor %}
+      <a class="lang-link" href="/{{ copy.alt_lang }}/{{ page.slug }}/">{{ copy.language }}</a>
+    </nav>
+  </header>
+
+  <main>
+    {% image_url page as page_image %}
+    <section class="page-hero" style="--hero-image: url('{{ page_image }}')">
+      <div class="hero-overlay"></div>
+      <div class="hero-grain"></div>
+      <div class="page-hero-content">
+        <p class="eyebrow">{{ page.ceja }}</p>
+        <h1>{{ page.titulo }}</h1>
+        <p>{{ page.bajada }}</p>
+      </div>
+    </section>
+
+    {% if page.cuerpo %}
+      <section class="page-story">
+        <p>{{ page.cuerpo|linebreaksbr }}</p>
+      </section>
+    {% endif %}
+
+    {% if items %}
+      <section class="page-items page-items-{{ page.slug }}">
+        {% for item in items %}
+          {% image_url item as item_image %}
+          <article class="page-item {% if item.destacado %}featured{% endif %}">
+            {% if item_image %}<img src="{{ item_image }}" alt="{{ item.titulo }}">{% endif %}
+            <div>
+              {% if item.dato %}<span>{{ item.dato }}</span>{% endif %}
+              <h2>{{ item.titulo }}</h2>
+              {% if item.subtitulo %}<h3>{{ item.subtitulo }}</h3>{% endif %}
+              {% if item.detalle %}<p>{{ item.detalle }}</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% if page.slug == "contacto" %}
+      <section id="contacto" class="contact-section">
+        <div class="contact-copy">
+          <p class="eyebrow">{{ copy.nav_contact }}</p>
+          <h2>{{ copy.contact_title }}</h2>
+          <p>{{ copy.contact_body }}</p>
+          {% if settings %}
+            <div class="contact-details">
+              {% if settings.email %}<a href="mailto:{{ settings.email }}">{{ settings.email }}</a>{% endif %}
+              {% if settings.telefono %}<a href="tel:{{ settings.telefono }}">{{ settings.telefono }}</a>{% endif %}
+              {% if settings.instagram %}<a href="{{ settings.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+        <form class="contact-form" action="{% url 'contact' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="lang" value="{{ lang }}">
+          <input type="hidden" name="next" value="{% url 'site_page' lang page.slug %}?sent=1#contacto">
+          {% if sent %}<p class="form-success">{{ copy.sent }}</p>{% endif %}
+          <label>{{ copy.form_name }}<input required name="nombre" type="text"></label>
+          <label>{{ copy.form_company }}<input name="empresa" type="text"></label>
+          <label>{{ copy.form_country }}<input name="pais" type="text"></label>
+          <label>{{ copy.form_email }}<input required name="email" type="email"></label>
+          <label>{{ copy.form_message }}<textarea required name="mensaje" rows="5"></textarea></label>
+          <button class="btn primary" type="submit">{{ copy.form_submit }}</button>
+        </form>
+      </section>
+    {% endif %}
+
+    {% if page.slug == "trabaja-con-nosotros" %}
+      <section id="cv" class="careers-section">
+        <div class="section-heading">
+          <p class="eyebrow">Talento</p>
+          <h2>{{ copy.cv_title }}</h2>
+          <p>{{ copy.cv_body }}</p>
+        </div>
+        <form class="careers-form" action="{% url 'apply_job' %}" method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="lang" value="{{ lang }}">
+          <input type="hidden" name="next" value="{% url 'site_page' lang page.slug %}?cv=1#cv">
+          {% if cv_sent %}<p class="form-success">{{ copy.cv_sent }}</p>{% endif %}
+          <label>{{ copy.form_name }}<input required name="nombre" type="text"></label>
+          <label>{{ copy.form_email }}<input required name="email" type="email"></label>
+          <label>{{ copy.form_phone }}<input name="telefono" type="text"></label>
+          <label>{{ copy.cv_area }}<input name="area" type="text"></label>
+          <label>{{ copy.form_message }}<textarea name="mensaje" rows="4"></textarea></label>
+          <label>{{ copy.cv_file }}<input required name="cv" type="file" accept=".pdf,.doc,.docx"></label>
+          <button class="btn primary" type="submit">{{ copy.cv_submit }}</button>
+        </form>
+      </section>
+    {% endif %}
+
+    <section id="newsletter" class="newsletter-section">
+      <div>
+        <p class="eyebrow">Newsletter</p>
+        <h2>{{ copy.newsletter_title }}</h2>
+        {% if newsletter_sent %}<p class="form-success">{{ copy.newsletter_sent }}</p>{% endif %}
+      </div>
+      <form action="{% url 'newsletter' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="lang" value="{{ lang }}">
+        <input type="hidden" name="next" value="{% url 'site_page' lang page.slug %}?newsletter=1#newsletter">
+        <input required name="email" type="email" placeholder="{{ copy.form_email }}">
+        <button class="btn secondary" type="submit">{{ copy.newsletter_submit }}</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Tres Ases</strong>
+      {% if settings %}
+        <p>{% if lang == 'es' %}{{ settings.texto_footer_es }}{% else %}{{ settings.texto_footer_en }}{% endif %}</p>
+      {% endif %}
+    </div>
+    <nav class="footer-nav" aria-label="Mapa del sitio">
+      {% for nav_page in nav_pages %}
+        <a href="{% url 'site_page' lang nav_page.slug %}">{{ nav_page.menu_label }}</a>
+      {% endfor %}
+    </nav>
+    <a href="/admin/">{{ copy.admin }}</a>
+  </footer>
+
+  <script src="{% static 'sitio/js/site.js' %}"></script>
+</body>
+</html>
