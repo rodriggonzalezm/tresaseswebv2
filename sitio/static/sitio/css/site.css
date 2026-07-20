@@ -467,6 +467,20 @@ section {
   background: linear-gradient(135deg, var(--gold), var(--leaf));
 }
 
+.feature-block {
+  overflow: hidden;
+  border-radius: 8px;
+  background:
+    linear-gradient(135deg, rgba(215, 182, 84, 0.72), rgba(93, 138, 71, 0.84));
+  isolation: isolate;
+}
+
+.feature-block::before {
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+}
+
 .image-panel img,
 .feature-block img,
 .market-section img {
@@ -475,7 +489,7 @@ section {
   object-fit: cover;
   border-radius: 8px;
   box-shadow: var(--shadow);
-  transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.01);
+  transform: scale(1.01);
   transition: transform 420ms ease, filter 420ms ease;
 }
 
@@ -483,7 +497,7 @@ section {
 .feature-block:hover img,
 .market-section article:hover img {
   filter: saturate(1.08) contrast(1.03);
-  transform: translate3d(0, var(--parallax-y, 0), 0) scale(1.035);
+  transform: scale(1.035);
 }
 
 .products-section,
@@ -570,6 +584,8 @@ section {
 }
 
 .feature-band {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 78px;
   background:
@@ -1199,6 +1215,9 @@ textarea {
 }
 
 .commercial-suite {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
   color: var(--white);
   background:
     radial-gradient(circle at 88% 10%, rgba(215, 182, 84, 0.2), transparent 28%),

@@ -89,7 +89,7 @@ if (!prefersReducedMotion) {
   document.querySelectorAll(".stat-item strong").forEach((counter) => counterObserver.observe(counter));
 
   let ticking = false;
-  const parallaxTargets = document.querySelectorAll(".hero, .page-hero, .image-panel img, .feature-block img, .commercial-card img");
+  const parallaxTargets = document.querySelectorAll(".hero, .page-hero");
 
   const updateScrollEffects = () => {
     const scrollY = window.scrollY;
